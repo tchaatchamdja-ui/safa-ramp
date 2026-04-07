@@ -1,0 +1,21 @@
+{
+  "name": "ramp-app",
+  "version": "1.0.0",
+  "description": "RAMP - Système d'Information sur les Inspections sur Aire de Trafic (UEMOA/DATC/URSAC)",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n \"API,UI\" -c \"blue,green\" \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build": "cd frontend && npm run build",
+    "start": "cd backend && node index.js",
+    "setup": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "seed": "cd backend && node seed.js",
+    "migrate": "cd backend && npx prisma migrate deploy",
+    "audit:run": "node run-audit.mjs",
+    "audit:fix": "node auto-fix.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

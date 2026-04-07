@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 Int      @id @default(autoincrement())
+  fullName           String
+  username           String   @unique
+  password           String
+  tempPassword       String?  // Mot de passe provisoire en clair (effacé au 1er changement)
+  state              String?  // État de provenance (UEMOA ou URSAC)
+  role               String
+  mustChangePassword Boolean  @default(true)
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+}
+
+model Inspection {
+  id              String    @id @default(uuid())
+  date            String
+  pays            String
+  exploitant      String
+  aeronef         String
+  immatriculation String
+  vol             String
+  status          String    @default("Inconnu")
+  itemsInspectes  Int       @default(0)
+  anomalies       Anomaly[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Anomaly {
+  id           String     @id @default(uuid())
+  inspectionId String
+  itemCode     String
+  stdRef       String?
+  description  String
+  categorie    String
+  action       String
+  suivi        String     @default("")
+  inspection   Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  timestamp DateTime @default(now())
+  user      String
+  action    String
+}
+
+model Setting {
+  id          String  @id @default(uuid())
+  type        String  // 'STATUS', 'STATE', 'EXPLOITANT', 'AERONEF', 'ITEM', 'CATEGORY', 'ACTION'
+  code        String?
+  label       String
+  cat         String? // Utilisé pour 'ITEM' (catégorie de l'item)
+  ponderation Float?  // Utilisé pour 'CATEGORY' et 'ACTION'
+  isActive    Boolean @default(true)
+}
+
+model Depot {
+  id           String   @id @default(uuid())
+  name         String   // Nom personnalisé du fichier
+  year         String   // Année
+  month        String   // Mois
+  originalName String   // Nom original du fichier uploadé
+  filePath     String   // Chemin relatif sur disque (uploads/)
+  fileSize     Int?     // Taille en octets
+  uploadedBy   String   // Username du déposant
+  uploadedAt   DateTime @default(now())
+}

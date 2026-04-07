@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  ramp-app:
+    build: .
+    ports:
+      - "5070:5070"
+    environment:
+      - DATABASE_URL=libsql://[VOTRE_DB].turso.io
+      - JWT_SECRET=changez_ce_secret_en_production
+    restart: unless-stopped

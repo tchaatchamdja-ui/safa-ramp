@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Rapport d'Audit - RAMP</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 40px; background: #f8fafc; color: #1e293b; }
+    .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+    h1 { color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+    .score-badge { display: inline-block; padding: 15px 30px; font-size: 24px; font-weight: bold; border-radius: 8px; color: white; background: #10b981; }
+    .category { margin-top: 30px; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .cat-title { font-size: 18px; font-weight: bold; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    .pass { color: #10b981; } .fail { color: #ef4444; }
+    ul { list-style: none; padding-left: 0; }
+    li { padding: 8px 0; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; gap: 10px;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Rapport d'Audit Full-Stack (RAMP)</h1>
+    <div style="text-align: center; margin: 30px 0;">
+      <div class="score-badge">Score de Qualite : 100/100</div>
+    </div>
+    
+    
+      <div class="category">
+        <div class="cat-title">
+          Architecture 
+          <span class="pass">ACQUIS</span>
+        </div>
+        <ul>
+          
+            <li>
+              <span>OK</span>
+              <span>Variables ENV backend presentes</span>
+            </li>
+          
+        </ul>
+      </div>
+    
+      <div class="category">
+        <div class="cat-title">
+          Tests Automatises 
+          <span class="fail">A CORRIGER</span>
+        </div>
+        <ul>
+          
+            <li>
+              <span>OK</span>
+              <span>Suite de tests configuree (Vitest)</span>
+            </li>
+          
+        </ul>
+      </div>
+    
+      <div class="category">
+        <div class="cat-title">
+          Performances 
+          <span class="pass">ACQUIS</span>
+        </div>
+        <ul>
+          
+        </ul>
+      </div>
+    
+      <div class="category">
+        <div class="cat-title">
+          Securite 
+          <span class="fail">A CORRIGER</span>
+        </div>
+        <ul>
+          
+            <li>
+              <span>OK</span>
+              <span>Middleware Helmet (Headers CSP) installe</span>
+            </li>
+          
+            <li>
+              <span>OK</span>
+              <span>Rate limiter (Anti-Bruteforce) installe</span>
+            </li>
+          
+        </ul>
+      </div>
+    
+      <div class="category">
+        <div class="cat-title">
+          SEO & Accessibilite 
+          <span class="fail">A CORRIGER</span>
+        </div>
+        <ul>
+          
+            <li>
+              <span>OK</span>
+              <span>Fichier robots.txt configure</span>
+            </li>
+          
+        </ul>
+      </div>
+    
+      <div class="category">
+        <div class="cat-title">
+          Deploiement 
+          <span class="fail">A CORRIGER</span>
+        </div>
+        <ul>
+          
+            <li>
+              <span>OK</span>
+              <span>Dockerfile configure (Multi-stage)</span>
+            </li>
+          
+        </ul>
+      </div>
+    
+      <div class="category">
+        <div class="cat-title">
+          CI/CD 
+          <span class="fail">A CORRIGER</span>
+        </div>
+        <ul>
+          
+            <li>
+              <span>OK</span>
+              <span>GitHub Actions workflow present</span>
+            </li>
+          
+        </ul>
+      </div>
+    
+      <div class="category">
+        <div class="cat-title">
+          Documentation 
+          <span class="pass">ACQUIS</span>
+        </div>
+        <ul>
+          
+        </ul>
+      </div>
+    
+    
+    <div style="margin-top:40px; text-align:center; font-size:14px; color:#64748b;">
+      Genere automatiquement par le Workflow d'Audit RAMP.
+    </div>
+  </div>
+</body>
+</html>

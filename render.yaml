@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: safa-ramp-app
+    env: node
+    buildCommand: npm run setup && npm run build
+    startCommand: cd backend && npx prisma db push --accept-data-loss && node seed.js && node index.js
+    envVars:
+      - key: DATABASE_URL
+        value: "file:/data/sqlite.db"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+    disk:
+      name: sqlite-data
+      mountPath: /data
+      sizeGB: 1
