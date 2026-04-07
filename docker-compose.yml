@@ -1,11 +1,27 @@
 version: '3.8'
 
 services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: safa_password
+      POSTGRES_DB: safa_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
   ramp-app:
     build: .
     ports:
       - "5070:5070"
     environment:
-      - DATABASE_URL=libsql://[VOTRE_DB].turso.io
+      - DATABASE_URL=postgresql://postgres:safa_password@db:5432/safa_db?schema=public
       - JWT_SECRET=changez_ce_secret_en_production
+    depends_on:
+      - db
     restart: unless-stopped
+
+volumes:
+  postgres_data:
