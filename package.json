@@ -9,7 +9,7 @@
     "dev:frontend": "cd frontend && npm run dev",
     "build": "cd frontend && npm run build",
     "start": "cd backend && node index.js",
-    "setup": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "setup": "npm install --include=dev && cd backend && npm install --include=dev && cd ../frontend && npm install --include=dev",
     "seed": "cd backend && node seed.js",
     "migrate": "cd backend && npx prisma migrate deploy",
     "audit:run": "node run-audit.mjs",
