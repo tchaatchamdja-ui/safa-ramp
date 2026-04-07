@@ -1,8 +1,5 @@
-import pkg from '@prisma/client';
-const { PrismaClient } = pkg;
+import { prisma } from './db.js';
 import bcrypt from 'bcryptjs';
-
-const prisma = new PrismaClient();
 
 const INITIAL_STATES = [
   "Bénin", "Burkina Faso", "Cap Vert", "Côte d'Ivoire", "Gambie", "Ghana", "Guinée", 
