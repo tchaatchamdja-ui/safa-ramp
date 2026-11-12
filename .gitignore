@@ -2,9 +2,11 @@
 node_modules/
 backend/node_modules/
 frontend/node_modules/
+mobile/node_modules/
 
 # Build output
 frontend/dist/
+mobile/dist/
 
 # Database (local only — commit prisma/schema.prisma but not the actual DB)
 backend/dev.db
@@ -32,3 +34,6 @@ npm-debug.log*
 # OS
 .DS_Store
 Thumbs.db
+
+# Photos des inspections terrain
+backend/uploads/field/

@@ -18,6 +18,7 @@ import userRoutes from './routes/users.js';
 import inspectionRoutes from './routes/inspections.js';
 import settingRoutes from './routes/settings.js';
 import depotRoutes from './routes/depot.js';
+import fieldRoutes from './routes/field.js';
 
 const app = express();
 const PORT = process.env.PORT || 5070;
@@ -28,14 +29,20 @@ app.use(cors({
   origin: isProd ? false : ['http://localhost:3000', 'http://localhost:5070'],
   credentials: true
 }));
+// Les inspections terrain embarquent photos et signature : limite élargie sur /api/field uniquement
+app.use('/api/field', express.json({ limit: '30mb' }));
 app.use(express.json());
 
 // --- STATIC FILES (Production) ---
 // Sert le build React depuis frontend/dist
 if (isProd) {
   const distPath = path.join(__dirname, '..', 'frontend', 'dist');
+  // Application mobile terrain (PWA) servie sous /terrain
+  const mobilePath = path.join(__dirname, '..', 'mobile', 'dist');
+  app.use('/terrain', express.static(mobilePath));
   app.use(express.static(distPath));
   console.log(`[Static] Serving frontend from: ${distPath}`);
+  console.log(`[Static] Serving mobile app from: ${mobilePath} (/terrain)`);
 }
 
 // --- MIDDLEWARE AUTH ---
@@ -139,10 +146,14 @@ app.use('/api/users', authenticateToken, userRoutes);
 app.use('/api/inspections', authenticateToken, inspectionRoutes);
 app.use('/api/settings', authenticateToken, settingRoutes);
 app.use('/api/depot', authenticateToken, depotRoutes);
+app.use('/api/field', authenticateToken, fieldRoutes);
 
 // --- SPA FALLBACK (Production) ---
 // Toutes les routes non-API renvoient index.html pour le router React
 if (isProd) {
+  app.get(['/terrain', '/terrain/{*path}'], (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'mobile', 'dist', 'index.html'));
+  });
   app.get('/{*path}', (req, res) => {
     const indexPath = path.join(__dirname, '..', 'frontend', 'dist', 'index.html');
     res.sendFile(indexPath);

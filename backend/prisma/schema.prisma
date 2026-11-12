@@ -29,6 +29,20 @@ model Inspection {
   vol             String
   status          String    @default("Inconnu")
   itemsInspectes  Int       @default(0)
+  // --- Champs saisis depuis l'application mobile terrain (tous optionnels) ---
+  clientId        String?   @unique // Identifiant généré sur le mobile (synchro idempotente)
+  source          String    @default("IMPORT") // IMPORT | MOBILE
+  aeroport        String?   // Code OACI de l'aéroport d'inspection
+  heureDebut      String?
+  heureFin        String?
+  etatExploitant  String?   // État de l'exploitant
+  provenance      String?
+  destination     String?
+  inspecteurs     String?
+  itemsDetail     String?   // JSON : codes des items inspectés
+  observations    String?
+  nomCdb          String?   // Commandant de bord ayant reçu le compte-rendu
+  signatureCdb    String?   // Signature (data URL PNG)
   anomalies       Anomaly[]
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
@@ -43,6 +57,7 @@ model Anomaly {
   categorie    String
   action       String
   suivi        String     @default("")
+  photos       String?    // JSON : noms des fichiers photo (uploads/field)
   inspection   Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
 }
 

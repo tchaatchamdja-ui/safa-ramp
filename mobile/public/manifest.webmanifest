@@ -1,0 +1,17 @@
+{
+  "name": "SAFA Terrain — Inspection sur l'aire de trafic",
+  "short_name": "SAFA Terrain",
+  "description": "Saisie hors-ligne des inspections SAFA selon le référentiel EASA, synchronisée avec le back-office RAMP.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0a2342",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

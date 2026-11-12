@@ -7,6 +7,7 @@ const router = express.Router();
 router.get('/', async (req, res) => {
   try {
     const inspections = await prisma.inspection.findMany({
+      omit: { signatureCdb: true }, // signature du CDB (image) exclue de la liste
       include: {
         anomalies: true
       },
