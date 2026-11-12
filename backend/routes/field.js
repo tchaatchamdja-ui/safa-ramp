@@ -15,6 +15,17 @@ const CATEGORIES = ['1', '2', '3', 'G'];
 // Règle EASA : Cat 1 → classe 1 ; Cat 2 → classe 2 ; Cat 3 → classe 3 (a à d)
 const ACTIONS_PAR_CATEGORIE = { '1': ['1'], '2': ['2'], '3': ['3a', '3b', '3c', '3d'] };
 const MAX_PHOTOS_PER_FINDING = 6;
+// Signature du CDB : PNG ou SVG (tracé vectoriel produit par l'application mobile)
+const SIGNATURE_RE = /^data:image\/(png|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
+// Une signature SVG ne doit contenir que des éléments <svg>/<path> (aucun script, lien ni gestionnaire d'événement)
+export function signatureValide(dataUrl) {
+  if (typeof dataUrl !== 'string' || dataUrl.length > 500000 || !SIGNATURE_RE.test(dataUrl)) return false;
+  if (dataUrl.startsWith('data:image/png')) return true;
+  const svg = Buffer.from(dataUrl.split(',')[1], 'base64').toString('utf8');
+  const tags = [...svg.matchAll(/<\/?\s*([a-zA-Z][\w:-]*)/g)].map((m) => m[1].toLowerCase());
+  return tags.length > 0 && tags.every((t) => t === 'svg' || t === 'path') && !/\son\w+\s*=|href|javascript:/i.test(svg);
+}
+
 const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/;
 
 const str = (v, max = 500) => (v === undefined || v === null ? '' : String(v).trim().slice(0, max));
@@ -98,7 +109,7 @@ router.post('/inspections', async (req, res) => {
         inspecteurs: str(b.inspecteurs) || req.user?.username || null,
         observations: str(b.observations, 4000) || null,
         nomCdb: str(b.nomCdb) || null,
-        signatureCdb: /^data:image\/png;base64,/.test(b.signatureCdb || '') ? b.signatureCdb.slice(0, 500000) : null,
+        signatureCdb: signatureValide(b.signatureCdb) ? b.signatureCdb : null,
         anomalies: { create: anomalies }
       }
     });

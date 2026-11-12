@@ -6,7 +6,6 @@ mobile/node_modules/
 
 # Build output
 frontend/dist/
-mobile/dist/
 
 # Database (local only — commit prisma/schema.prisma but not the actual DB)
 backend/dev.db

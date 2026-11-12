@@ -14,19 +14,44 @@ graph TD;
     end
 ```
 
-## 📱 Application mobile terrain « SAFA Terrain »
+## 📱 Application mobile terrain « SAFA Terrain » (`mobile/`)
 
-Application mobile (PWA installable sur Android / iOS) pour réaliser l'inspection SAFA **sur l'aire de trafic, même sans réseau**, puis synchroniser vers ce back-office.
+Application **native Android / iOS** (React Native + Expo SDK 58, TypeScript, Expo Router) pour réaliser l'inspection SAFA **sur l'aire de trafic, même sans réseau**, puis synchroniser vers ce back-office.
 
-- **Accès** : `https://<serveur>/terrain` → menu du navigateur « Ajouter à l'écran d'accueil ». Mêmes identifiants que le back-office.
-- **Référentiel EASA embarqué** (`mobile/src/data/easa.js`) : 54 items de la check-list d'inspection au sol (A Poste de pilotage, B Cabine, C État de l'aéronef, D Fret, E Général) avec consignes de contrôle et références OACI ; catégories de constats (Cat 1/2/3/G) ; classes d'actions (1, 2, 3a–3d) avec la règle EASA catégorie → classe d'action appliquée à la saisie et contrôlée côté serveur.
-- **Déroulé** : identification du vol → check-list par section (Conforme / Écart / N/A) → constats (description, catégorie, classe d'action, référence, photos) → synthèse + signature du commandant de bord → compte-rendu imprimable / PDF.
-- **Hors-ligne** : données stockées sur l'appareil (IndexedDB), application en cache (service worker), synchronisation automatique au retour du réseau. Envoi idempotent (pas de doublon en cas de nouvelle tentative).
-- **Back-office** : les inspections reçues apparaissent avec `source = MOBILE`, statut `Ouvert` (constat Cat 2/3 en attente d'actions correctives) ou `Clôturé`. Les codes items, catégories (`1`,`2`,`3`,`G`) et actions (`1`,`2`,`3a`…) sont ceux déjà utilisés par l'import Excel.
+| Besoin terrain | Brique native |
+|---|---|
+| Stockage hors-ligne des inspections | `expo-sqlite` (base SQLite locale) |
+| Jeton de session | `expo-secure-store` (Keychain iOS / Keystore Android) |
+| Photos des écarts | `expo-image-picker` (appareil photo / galerie) + `expo-image-manipulator` (compression 1280 px) + `expo-file-system` |
+| Signature du commandant de bord | `react-native-svg` (tracé vectoriel → SVG) |
+| Compte-rendu PDF et partage | `expo-print` + `expo-sharing` |
+| Détection réseau / synchro auto | `@react-native-community/netinfo` |
+
+- **Référentiel EASA embarqué** (`mobile/src/data/easa.ts`) : 54 items de la check-list d'inspection au sol (A Poste de pilotage, B Cabine, C État de l'aéronef, D Fret, E Général) avec consignes et références OACI ; catégories Cat 1/2/3/G ; classes d'actions 1, 2, 3a–3d. La règle EASA catégorie → classe d'action est appliquée à la saisie et contrôlée côté serveur.
+- **Déroulé** : connexion (adresse du serveur + identifiants du back-office) → identification du vol → check-list par section (Conforme / Écart / N/A) → constats (description, catégorie, classe, référence, photos) → synthèse + signature du CDB → clôture → compte-rendu PDF partageable.
+- **Synchronisation** : automatique au retour du réseau, idempotente (pas de doublon). Les inspections arrivent avec `source = MOBILE`, statut `Ouvert` (Cat 2/3) ou `Clôturé`, et les mêmes codes que l'import Excel.
 - **API** : `POST /api/field/inspections` (authentifié, JSON ≤ 30 Mo avec photos), `GET /api/field/photos/:nom`.
-- **Dév.** : `npm run dev:mobile` → http://localhost:3001/terrain/ (proxy `/api` vers Express).
 
-> Les « libellés suggérés » des constats sont des exemples non officiels : à remplacer par la liste EASA des constats prédéfinis (*pre-described findings*) diffusée aux autorités participantes.
+### Développer
+```bash
+cd mobile && npm install
+npx expo start            # QR code → build de développement sur téléphone (voir ci-dessous)
+npm run typecheck && npm run lint && npm test
+```
+Test d'intégration contre un serveur réel : `RAMP_API_URL=http://localhost:5070 RAMP_USER=admin RAMP_PASSWORD=… npx jest integration`
+
+### Produire l'application (APK / IPA)
+Les modules natifs utilisés (SQLite, appareil photo, stockage sécurisé…) nécessitent un **build de développement ou de production**, pas Expo Go seul :
+```bash
+cd mobile
+npx eas-cli@latest login                                  # compte Expo (gratuit)
+npx eas-cli@latest build --profile preview --platform android   # APK installable directement
+npx eas-cli@latest build --profile production --platform all    # Play Store / App Store
+```
+Ou localement : `npx expo run:android` (Android Studio) / `npx expo run:ios` (Xcode, macOS).
+
+> ⚠ Le serveur doit être exposé en **HTTPS** : Android et iOS bloquent par défaut les connexions HTTP en clair.
+> Les « libellés suggérés » des constats sont des exemples non officiels, à remplacer par la liste EASA des constats prédéfinis (*pre-described findings*).
 
 ## 🔐 Audit et Tests Automatisés
 Ce projet intègre un workflow complet d'audit testant la sécurité (Helmet, Rate Limit), les performances, le SEO, et les dépendances.
@@ -101,9 +126,9 @@ safa_db_projet_1/
 | `npm run dev` | Lance backend + frontend en parallèle (développement) |
 | `npm run dev:backend` | Lance uniquement Express (port 5070) |
 | `npm run dev:frontend` | Lance uniquement Vite (port 3000) |
-| `npm run dev:mobile` | Lance uniquement l'app mobile terrain (port 3001) |
-| `npm run build:mobile` | Compile uniquement l'app mobile terrain |
-| `npm run build` | Compile le back-office et l'app mobile terrain pour la production |
+| `npm run dev:mobile` | Lance le serveur de développement Expo de l'app mobile |
+| `npm run test:mobile` | Typage, lint et tests de l'app mobile |
+| `npm run build` | Compile le frontend React pour la production |
 | `npm start` | Lance Express en production avec le frontend intégré |
 | `npm run seed` | Initialise la base de données avec les données de test |
 | `npm run migrate` | Applique les migrations Prisma |
